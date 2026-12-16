@@ -37,7 +37,11 @@ jobs:
           key: buildozer-${{ hashFiles('buildozer.spec') }}
 
       - name: Compilar
-        run: yes | buildozer -v android debug
+        run: |
+          yes | buildozer -v android debug || {
+            echo "Reintento: el SDK ya está preparado tras el primer intento";
+            yes | buildozer -v android debug;
+          }
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
