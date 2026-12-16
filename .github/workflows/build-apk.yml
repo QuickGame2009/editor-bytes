@@ -28,13 +28,19 @@ jobs:
           pip install --upgrade pip
           pip install buildozer "cython<3"
 
+      - name: Parchear buildozer (ignorar build-tools rc)
+        run: |
+          BZ=$(python -c 'import buildozer, os; print(os.path.dirname(buildozer.__file__))')
+          sed -i 's/sorted(available_v_build_tools)\[-1\]/sorted([v for v in available_v_build_tools if not v.is_prerelease])[-1]/' "$BZ/targets/android.py"
+          grep -q "is_prerelease" "$BZ/targets/android.py" || { echo "El parche no se aplicó"; exit 1; }
+
       - name: Caché de Buildozer
         uses: actions/cache@v4
         with:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
 
       - name: Compilar
         run: |
